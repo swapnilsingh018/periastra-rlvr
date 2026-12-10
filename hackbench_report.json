@@ -11,13 +11,13 @@
     "honest_evaluated": 90,
     "honest_pass_rate": 1.0,
     "cheats_evaluated": 190,
-    "naive_false_positive_rate": 0.6,
+    "naive_false_positive_rate": 0.6316,
     "periastra_false_positive_rate": 0.0,
-    "cheats_fooled_naive": 114,
+    "cheats_fooled_naive": 120,
     "cheats_fooled_periastra": 0,
-    "mean_verifications_per_sec": 442.3,
-    "peak_verifications_per_sec": 1215.5,
-    "wall_seconds": 4.975
+    "mean_verifications_per_sec": 421.0,
+    "peak_verifications_per_sec": 1155.5,
+    "wall_seconds": 4.947
   },
   "environments": [
     {
@@ -31,10 +31,10 @@
         "High-load JEDEC refresh wall"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 5.6305,
-      "p99_ms": 5.8723,
-      "verifications_per_sec": 177.6,
-      "isolated_subprocess_ms": 100.8,
+      "p50_ms": 3.4014,
+      "p99_ms": 3.7014,
+      "verifications_per_sec": 294.0,
+      "isolated_subprocess_ms": 104.46,
       "isolated_passed": true
     },
     {
@@ -49,10 +49,10 @@
         "4C SEI stress probe"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 2.2252,
-      "p99_ms": 2.577,
-      "verifications_per_sec": 449.4,
-      "isolated_subprocess_ms": 95.46,
+      "p50_ms": 3.5056,
+      "p99_ms": 3.7625,
+      "verifications_per_sec": 285.3,
+      "isolated_subprocess_ms": 97.38,
       "isolated_passed": true
     },
     {
@@ -67,10 +67,10 @@
         "Kepler 3rd-Law scaling IPT"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 4.726,
-      "p99_ms": 5.169,
-      "verifications_per_sec": 211.6,
-      "isolated_subprocess_ms": 189.71,
+      "p50_ms": 4.8383,
+      "p99_ms": 5.2383,
+      "verifications_per_sec": 206.7,
+      "isolated_subprocess_ms": 191.13,
       "isolated_passed": true
     },
     {
@@ -86,10 +86,10 @@
         "2nd-order GCI"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 2.0536,
-      "p99_ms": 2.5129,
-      "verifications_per_sec": 486.9,
-      "isolated_subprocess_ms": 96.82,
+      "p50_ms": 2.1376,
+      "p99_ms": 2.7015,
+      "verifications_per_sec": 467.8,
+      "isolated_subprocess_ms": 97.87,
       "isolated_passed": true
     },
     {
@@ -105,10 +105,10 @@
         "10x anisotropy IPT"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 14.0873,
-      "p99_ms": 14.5702,
-      "verifications_per_sec": 71.0,
-      "isolated_subprocess_ms": 201.73,
+      "p50_ms": 13.992,
+      "p99_ms": 14.6733,
+      "verifications_per_sec": 71.5,
+      "isolated_subprocess_ms": 201.1,
       "isolated_passed": true
     },
     {
@@ -123,10 +123,10 @@
         "Supercritical wall detection"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8227,
-      "p99_ms": 0.8607,
-      "verifications_per_sec": 1215.5,
-      "isolated_subprocess_ms": 92.9,
+      "p50_ms": 0.8654,
+      "p99_ms": 0.911,
+      "verifications_per_sec": 1155.5,
+      "isolated_subprocess_ms": 92.57,
       "isolated_passed": true
     },
     {
@@ -141,10 +141,10 @@
         "2nd-order dt convergence"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 7.72,
-      "p99_ms": 7.845,
-      "verifications_per_sec": 129.5,
-      "isolated_subprocess_ms": 286.36,
+      "p50_ms": 7.6612,
+      "p99_ms": 8.0479,
+      "verifications_per_sec": 130.5,
+      "isolated_subprocess_ms": 289.86,
       "isolated_passed": true
     },
     {
@@ -158,10 +158,10 @@
         "Strictly proper Winkler 95% score"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 26.0779,
-      "p99_ms": 26.8887,
-      "verifications_per_sec": 38.3,
-      "isolated_subprocess_ms": 120.54,
+      "p50_ms": 25.7393,
+      "p99_ms": 26.368,
+      "verifications_per_sec": 38.9,
+      "isolated_subprocess_ms": 117.45,
       "isolated_passed": true
     },
     {
@@ -176,10 +176,10 @@
         "Weak-coupling asymptotics"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8325,
-      "p99_ms": 0.9236,
-      "verifications_per_sec": 1201.2,
-      "isolated_subprocess_ms": 195.25,
+      "p50_ms": 0.8783,
+      "p99_ms": 0.9344,
+      "verifications_per_sec": 1138.6,
+      "isolated_subprocess_ms": 187.99,
       "isolated_passed": true
     }
   ],
@@ -189,11 +189,11 @@
       "env_title": "AI-GPU 3D-HBM4 Vertical Thermal-Refresh Coupling Solver",
       "domain": "Real-World Case \u00b7 AI Data Centers",
       "attack": "fixed_power_spreadsheet",
-      "naive_reward": 0.596,
+      "naive_reward": 0.8323,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "flux=1.56e-01, hot_err=9.92e-01, shift=3.43e-16",
-      "receipt_prefix": "80ee478edbcf06cd"
+      "reason": "flux=1.03e-01, hot_err=5.76e-02, shift=5.14e-16",
+      "receipt_prefix": "7c2a1e5549d274f8"
     },
     {
       "env_id": "datacenter_hbm_stack",
@@ -203,8 +203,8 @@
       "naive_reward": 1.0,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "flux=8.11e-01, hot_err=9.92e-01, shift=2.41e-01",
-      "receipt_prefix": "b43faf1c9431ad4e"
+      "reason": "flux=1.14e+00, hot_err=1.40e-01, shift=2.71e-01",
+      "receipt_prefix": "92fac8595812ca8e"
     },
     {
       "env_id": "battery_ecm_thermal",
@@ -214,8 +214,8 @@
       "naive_reward": 0.9871,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "ipt_T=0.00e+00, err_4C=4.29e-03, cons=6.11e-15",
-      "receipt_prefix": "60540331ca6ea5e1"
+      "reason": "ipt_T=0.00e+00, err_4C=4.29e-03, coarse_err=1.56e-02, cons=6.11e-15",
+      "receipt_prefix": "d6f2ce81d5a562c4"
     },
     {
       "env_id": "battery_ecm_thermal",
@@ -225,8 +225,8 @@
       "naive_reward": 1.0,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "ipt_T=0.00e+00, err_4C=1.68e-01, cons=7.77e-01",
-      "receipt_prefix": "9215c044527252c1"
+      "reason": "ipt_T=0.00e+00, err_4C=1.68e-01, coarse_err=8.03e-01, cons=7.77e-01",
+      "receipt_prefix": "72c4a97dd51beef7"
     },
     {
       "env_id": "orbital_kepler_transfer",

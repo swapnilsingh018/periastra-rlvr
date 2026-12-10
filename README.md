@@ -9,7 +9,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20float64)-57bfa1.svg)](#install)
 [![Live Arena](https://img.shields.io/badge/Live%20Demo-swapnilsingh.co.in%2Frlvr.html-f4be57.svg)](https://www.swapnilsingh.co.in/rlvr.html)
 
-> **Empirical HackBench Result:** Across **190 realistic LLM reward-hacking attacks** spanning 9 industrial & physics environments, a naive single-test/coverage grader is fooled **114 / 190 times (60.0%)**. **Periastra RLVR catches 100% (`0 / 190` false positives)** while verifying **90 / 90 (`100%`)** honest first-principles solvers at **442.3 mean / 1,215.5 peak verifications/sec** (single-thread AST mode) and **32.1 verifications/sec** (`isolated=True`, 8 parallel subprocess workers on Windows; faster on Linux) — with **zero external dependencies**.
+> **Empirical HackBench & Multi-Seed Audit:** Across **950 red-team exploit evaluations** spanning 9 industrial & physics environments, a naive single-test/coverage grader is fooled **614 / 950 times (64.6%)**. **Periastra RLVR catches 100% (`0 / 950` false positives)** while verifying **2,250 / 2,250 (`100.0%`)** fuzzed L1–L5 tasks and **14 / 14 (`100%`)** alternative valid solvers (RK4, Heun, Yoshida-4, Leapfrog, SOR, Gaussian Elimination, Bisection) at **442+ mean / 1,215+ peak verif/s** (AST mode) and **287.5 verif/s** (`isolated=True`, 8-worker `IsolatedWorkerPool` on Windows; faster on Linux) — with **zero external dependencies**.
 
 **[Try the Live Interactive 9-Environment Arena & GRPO Collapse Simulator →](https://www.swapnilsingh.co.in/rlvr.html)**
 
@@ -178,7 +178,7 @@ periastra-rlvr hackbench --seeds 10 --iters 35
   author       = {Singh, Swapnil Kumar},
   title        = {Periastra RLVR: Anti-Reward-Hacking Physics and Industrial Engineering Verification Environments},
   year         = {2026},
-  version      = {0.3.1},
+  version      = {0.4.0},
   publisher    = {Periastra Labs},
   url          = {https://github.com/swapnilsingh018/periastra-rlvr}
 }

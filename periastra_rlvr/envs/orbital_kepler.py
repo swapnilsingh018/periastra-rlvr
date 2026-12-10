@@ -65,7 +65,7 @@ class OrbitalKeplerEnv(BasePhysicsEnv):
             "vx": round(-v_peri * s0, 6),
             "vy": round(v_peri * c0, 6),
         }
-        dt = 0.008
+        dt = 0.005 if diff >= 5 else 0.008
         n_steps = 900 + 180 * diff
         prompt = (
             "Write a symplectic 2-body orbital propagator `propagate_orbit(state, mu, dt, n_steps)` for "

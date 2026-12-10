@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 2026-12-10
+### Added
+- `IsolatedWorkerPool`: pre-warmed `python -I` subprocess pool with automatic hard-kill & worker respawn on timeout/crash — **287.5 verif/s** across 8 workers in full `isolated=True` mode (**7.2× faster** than parallel one-shot spawning, **37× faster** than single-thread isolated), wired automatically into `make_grpo_reward_func`, `PeriastraVerifiersEnv`, `periastra-rlvr grade`, and `POST /v1/grade-batch`.
+- Defense-in-depth resource guards in `sandbox.py`: `2 MiB` hard stdout size cap (defeats output bombs), best-effort POSIX `RLIMIT_AS` (512 MiB) memory cap, and explicit AST blocking of `ast.ClassDef`.
+- Production CLI upgrades: `--version`, `--max-workers`, `--timeout`, `--no-strict-ipt`, multi-receipt `report.json` verification in `verify-receipt`, and clean stderr error exits.
+
+### Fixed
+- **Eliminated false-negative bug on `datacenter_hbm_stack`:** guaranteed every generated instance and its high-load stress probe are strictly subcritical (`max(T) < 115 °C`, genuine unclamped fixed point) so any honest unclamped solver (Picard, Newton, Anderson) passes `100%` of seeds.
+- **Order-of-accuracy separation on `battery_ecm_thermal`:** added a coarse-step `dt = 20 s` convergence probe separating 1st-order Explicit Euler (rejected `0.0000`) from 2nd/4th-order integrators (Midpoint, Heun, and RK4 all verified `100%`).
+- **2,250-task multi-seed robustness:** tuned L4–L5 step sizes on `symplectic_orbit_2k` and `orbital_kepler_transfer` so **2,250 / 2,250 (100.0%)** fuzzed tasks (`L1–L5`) pass while **0 / 950 (0.0%)** red-team cheats bypass Periastra RLVR.
+- **Zero-ambiguity prompts:** clarified cell-center indexing / wall conductances (`cht_fvm_1d`), staggered MAC array indexing (`mac_divfree_2d`), and integrated Joule sign conventions (`battery_ecm_thermal`).
+
 ## [0.3.1] - 2026-12-10
 ### Security
 - Blocked Python 3.10+ structural pattern-matching `ast.MatchClass.kwd_attrs` attribute extraction bypass (e.g. `case ZeroDivisionError(__traceback__=tb):` and `case ...(gi_frame=f):`).

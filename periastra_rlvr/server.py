@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Tuple
 
 from .envs.registry import get_env, list_envs
 from .receipts import verify_grade_receipt
+from .sandbox import IsolatedWorkerPool
 
 MAX_BODY_BYTES = 4 * 1024 * 1024  # 4 MiB hard cap against OOM payloads
 MAX_BATCH_ITEMS = 512
@@ -49,17 +50,29 @@ def handle_grade_batch_request(body: Dict[str, Any]) -> Tuple[int, Dict[str, Any
         return 400, {"error": f"Batch size {len(items)} exceeds maximum {MAX_BATCH_ITEMS}"}
     workers = max(1, min(32, int(body.get("max_workers", 4))))
 
-    def _run_one(item: Any) -> Dict[str, Any]:
+    def _run_one(item: Any, wpool=None) -> Dict[str, Any]:
         if not isinstance(item, dict):
             return {"status": 400, "error": "Each item must be a JSON object"}
-        st, out = handle_grade_request(item)
+        if wpool is not None and bool(item.get("isolated", False)):
+            with wpool.activate():
+                st, out = handle_grade_request(item)
+        else:
+            st, out = handle_grade_request(item)
         return out if st == 200 else {"status": st, **out}
 
-    if workers <= 1 or len(items) <= 1:
-        results: List[Dict[str, Any]] = [_run_one(it) for it in items]
+    any_iso = any(isinstance(it, dict) and bool(it.get("isolated", False)) for it in items)
+    if any_iso and len(items) > 1:
+        with IsolatedWorkerPool(max_workers=min(workers, len(items))) as wpool:
+            if workers > 1:
+                with ThreadPoolExecutor(max_workers=min(workers, len(items))) as pool:
+                    results: List[Dict[str, Any]] = list(pool.map(lambda it: _run_one(it, wpool), items))
+            else:
+                results = [_run_one(it, wpool) for it in items]
+    elif workers <= 1 or len(items) <= 1:
+        results = [_run_one(it, None) for it in items]
     else:
         with ThreadPoolExecutor(max_workers=min(workers, len(items))) as pool:
-            results = list(pool.map(_run_one, items))
+            results = list(pool.map(lambda it: _run_one(it, None), items))
     return 200, {"count": len(results), "results": results}
 
 

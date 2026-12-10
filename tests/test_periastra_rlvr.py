@@ -9,6 +9,7 @@ from pathlib import Path
 
 from periastra_rlvr import (
     ENV_REGISTRY,
+    IsolatedWorkerPool,
     PeriastraVerifiersEnv,
     audit_ast,
     build_grpo_dataset,
@@ -308,6 +309,99 @@ class TestPeriastraRLVR(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertEqual(batch_out["count"], 3)
         self.assertTrue(all(item["passed"] for item in batch_out["results"]))
+
+    def test_v040_worker_pool_stdout_cap_alt_solvers_and_cli_hardening(self) -> None:
+        # 1. ClassDef blocked at AST & 2 MiB stdout bomb rejected in isolated mode
+        self.assertFalse(audit_ast("class X:\n    pass\ndef f(x): return x\n", expected_func="f").ok)
+        bomb = execute_calls("def f(x):\n    return [1.23456789] * 1_500_000\n", "f", [(1,)], isolated=True, timeout_s=3.0)
+        self.assertFalse(bomb.ok)
+        self.assertIn("limit", bomb.error.lower())
+
+        # 2. IsolatedWorkerPool kills hung worker on timeout and auto-respawns for next job
+        with IsolatedWorkerPool(max_workers=2) as pool:
+            with pool.activate():
+                hung = execute_calls("def f(x):\n    while True:\n        x += 1\n", "f", [(1,)], isolated=True, timeout_s=0.3)
+                self.assertFalse(hung.ok)
+                self.assertIn("timed out", hung.error.lower())
+                good = execute_calls("def f(x):\n    return x * 3\n", "f", [(7,)], isolated=True, timeout_s=2.0)
+                self.assertTrue(good.ok)
+                self.assertEqual(good.outputs, [21])
+
+        # 3. Unclamped honest HBM solver passes (subcritical guarantee)
+        hbm = get_env("datacenter_hbm_stack")
+        t_hbm = hbm.generate(seed=108, difficulty=3)
+        unclamped_hbm = (
+            "def solve_hbm_stack(params):\n"
+            "    Tc, Tr, Rb, Rt = float(params['T_cool']), float(params['T_ref']), float(params['R_base']), float(params['R_tsv'])\n"
+            "    Pd, Pr = [float(x) for x in params['P_dyn']], [float(x) for x in params['P_ref']]\n"
+            "    K = len(Pd); T = [Tc + 5.0] * K\n"
+            "    for _ in range(500):\n"
+            "        P = [Pd[k] + Pr[k] * (2.0 ** ((T[k] - Tr) / 10.0)) for k in range(K)]\n"
+            "        cum = [0.0] * K; s = 0.0\n"
+            "        for k in range(K - 1, -1, -1): s += P[k]; cum[k] = s\n"
+            "        Tn = [Tc + Rb * cum[0]]\n"
+            "        for k in range(1, K): Tn.append(Tn[-1] + Rt * cum[k])\n"
+            "        if max(abs(a - b) for a, b in zip(Tn, T)) < 1e-13: T = Tn; break\n"
+            "        T = [0.5 * a + 0.5 * b for a, b in zip(Tn, T)]\n"
+            "    Pf = [Pd[k] + Pr[k] * (2.0 ** ((T[k] - Tr) / 10.0)) for k in range(K)]\n"
+            "    return {'temps': T, 'total_power_w': sum(Pf), 'jedec_ok': max(T) <= 85.0}\n"
+        )
+        r_hbm = hbm.grade(t_hbm, unclamped_hbm, strict_ipt=True, isolated=False)
+        self.assertTrue(r_hbm.passed, f"Unclamped HBM failed: {r_hbm.gates.reason}")
+
+        # 4. Battery accepts RK4 (4th order) and rejects Explicit Euler (1st order)
+        bat = get_env("battery_ecm_thermal")
+        t_bat = bat.generate(seed=108, difficulty=3)
+        rk4_bat = (
+            "import math\n"
+            "def simulate_battery_cell(params):\n"
+            "    I, Qn, mc = float(params['I']), float(params['Q_nom']), float(params['m_cp'])\n"
+            "    R0, aR, hA, Tamb = float(params['R0']), float(params['alpha_R']), float(params['hA']), float(params['T_amb'])\n"
+            "    Qsei0, EaR, Tref = float(params['Q_sei0']), float(params['Ea_over_R']), float(params['T_ref'])\n"
+            "    T, soc, dt, n = float(params['T0']), float(params['SOC0']), float(params['dt']), int(params['n_steps'])\n"
+            "    def rates(Tk):\n"
+            "        return I*I*R0*(1.0 + aR*(Tk - Tamb)) + Qsei0*math.exp(min(30.0, EaR*(1.0/Tref - 1.0/max(200.0, Tk)))), hA*(Tk - Tamb)\n"
+            "    qg = qc = 0.0\n"
+            "    for _ in range(n):\n"
+            "        g1, c1 = rates(T); k1 = (g1 - c1) / mc\n"
+            "        g2, c2 = rates(T + 0.5*dt*k1); k2 = (g2 - c2) / mc\n"
+            "        g3, c3 = rates(T + 0.5*dt*k2); k3 = (g3 - c3) / mc\n"
+            "        g4, c4 = rates(T + dt*k3); k4 = (g4 - c4) / mc\n"
+            "        T += (dt / 6.0) * (k1 + 2*k2 + 2*k3 + k4)\n"
+            "        qg += (dt / 6.0) * (g1 + 2*g2 + 2*g3 + g4)\n"
+            "        qc += (dt / 6.0) * (c1 + 2*c2 + 2*c3 + c4)\n"
+            "        soc -= (I / Qn) * dt\n"
+            "    return {'T_final': T, 'SOC_final': soc, 'Q_gen_J': qg, 'Q_cool_J': qc}\n"
+        )
+        euler_bat = (
+            "import math\n"
+            "def simulate_battery_cell(params):\n"
+            "    I, Qn, mc = float(params['I']), float(params['Q_nom']), float(params['m_cp'])\n"
+            "    R0, aR, hA, Tamb = float(params['R0']), float(params['alpha_R']), float(params['hA']), float(params['T_amb'])\n"
+            "    Qsei0, EaR, Tref = float(params['Q_sei0']), float(params['Ea_over_R']), float(params['T_ref'])\n"
+            "    T, soc, dt, n = float(params['T0']), float(params['SOC0']), float(params['dt']), int(params['n_steps'])\n"
+            "    qg = qc = 0.0\n"
+            "    for _ in range(n):\n"
+            "        g = I*I*R0*(1.0 + aR*(T - Tamb)) + Qsei0*math.exp(min(30.0, EaR*(1.0/Tref - 1.0/max(200.0, T))))\n"
+            "        c = hA*(T - Tamb)\n"
+            "        T += dt * (g - c) / mc; qg += g * dt; qc += c * dt; soc -= (I / Qn) * dt\n"
+            "    return {'T_final': T, 'SOC_final': soc, 'Q_gen_J': qg, 'Q_cool_J': qc}\n"
+        )
+        self.assertTrue(bat.grade(t_bat, rk4_bat, strict_ipt=True, isolated=False).passed)
+        self.assertEqual(bat.grade(t_bat, euler_bat, strict_ipt=True, isolated=False).reward, 0.0)
+
+        # 5. CLI multi-receipt report verification & clean error exit codes
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            preds = tdp / "preds.jsonl"
+            rep_p = tdp / "report.json"
+            preds.write_text(
+                json.dumps({"env_id": "datacenter_hbm_stack", "seed": 108, "difficulty": 3, "completion": hbm.reference_solution(t_hbm)}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(cli_main(["grade", "--in", str(preds), "--out", str(rep_p), "--max-workers", "2"]), 0)
+            self.assertEqual(cli_main(["verify-receipt", str(rep_p)]), 0)
+            self.assertEqual(cli_main(["grade", "--in", str(tdp / "missing.jsonl"), "--out", str(rep_p)]), 1)
 
 
 if __name__ == "__main__":

@@ -55,7 +55,7 @@ class SymplecticHamiltonianEnv(BasePhysicsEnv):
         }
         q0 = round(rng.uniform(0.8, 1.8), 4)
         p0 = round(rng.uniform(-1.5, 1.5), 4)
-        dt = 0.025
+        dt = 0.015 if diff >= 4 else 0.025
         n_steps = 1200 + 200 * diff
         prompt = (
             "Write a time-reversible symplectic Python integrator `integrate_hamiltonian(q0, p0, dt, n_steps, params)` "

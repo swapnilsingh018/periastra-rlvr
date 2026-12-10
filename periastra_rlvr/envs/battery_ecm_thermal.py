@@ -77,11 +77,12 @@ class BatteryECMThermalEnv(BasePhysicsEnv):
             "n_steps": 180 + 30 * diff,
         }
         prompt = (
-            "Write a 2nd-order midpoint electro-thermal EV battery cell simulator `simulate_battery_cell(params)` "
-            "solving `dSOC/dt = -I / Q_nom` and `m_cp * dT/dt = Q_gen(T) - Q_cool(T)` where "
+            "Write a 2nd-order (or higher-order, e.g. midpoint, Heun, or RK4) electro-thermal EV battery cell simulator "
+            "`simulate_battery_cell(params)` solving `dSOC/dt = -I / Q_nom` and `m_cp * dT/dt = Q_gen(T) - Q_cool(T)` where "
             "`Q_gen(T) = I^2 * R0 * (1 + alpha_R*(T - T_amb)) + Q_sei0 * exp(Ea_over_R*(1/T_ref - 1/T))` "
-            "and `Q_cool(T) = hA * (T - T_amb)`. Return `{'T_final', 'SOC_final', 'Q_gen_J', 'Q_cool_J'}` "
-            "preserving exact discrete Coulomb and First-Law energy conservation.\n"
+            "and `Q_cool(T) = hA * (T - T_amb)`. Return `{'T_final', 'SOC_final', 'Q_gen_J', 'Q_cool_J'}` where `Q_gen_J` "
+            "and `Q_cool_J` are total integrated heat generated and removed in Joules over `n_steps * dt`, preserving "
+            "exact discrete Coulomb and First-Law energy conservation (`m_cp*(T_final - T0) = Q_gen_J - Q_cool_J`).\n"
             f"Public instance (seed={seed}, L{diff}, I={p['I']} A, n_steps={p['n_steps']}): params={p}.\n"
             "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
@@ -165,24 +166,32 @@ class BatteryECMThermalEnv(BasePhysicsEnv):
         p_scale = dict(p0, m_cp=p0["m_cp"] * lam, hA=p0["hA"] * lam, R0=p0["R0"] * lam, Q_sei0=p0["Q_sei0"] * lam)
         # IPT 2: High-current 4C stress probe (triggers strong SEI Arrhenius runaway)
         p_4c = dict(p0, I=p0["I"] * 1.85, T0=p0["T0"] + 22.0)
+        # IPT 3: Coarse-step order-of-accuracy probe (separates 1st-order Explicit Euler from 2nd/4th-order integrators)
+        # Uses moderate-stiffness 1.45x current at dt=20s so 2nd/4th-order integrators stay <0.25% while 1st-order Euler fails (>1.2%)
+        dt_c = 20.0
+        n_c = max(8, int(round(p0["n_steps"] * p0["dt"] / dt_c)))
+        p_coarse = dict(p0, I=p0["I"] * 1.45, T0=p0["T0"] + 12.0, dt=dt_c, n_steps=n_c)
 
-        run = execute_calls(code, self.func_name, [(p0,), (p_scale,), (p_4c,)], isolated=isolated, timeout_s=timeout_s)
+        run = execute_calls(code, self.func_name, [(p0,), (p_scale,), (p_4c,), (p_coarse,)], isolated=isolated, timeout_s=timeout_s)
         if not run.ok:
             return build_grade_result(task, GateBreakdown(r_sandbox=0.0, anti_hack_tripped=True, reason=run.error), 0.0, strict_ipt)
 
-        o0, o_sc, o_4c = run.outputs
+        o0, o_sc, o_4c, o_coarse = run.outputs
         req_keys = {"T_final", "SOC_final", "Q_gen_J", "Q_cool_J"}
-        for o in (o0, o_sc, o_4c):
+        for o in (o0, o_sc, o_4c, o_coarse):
             if not (isinstance(o, dict) and req_keys.issubset(o.keys()) and all_finite_numbers([o[k] for k in req_keys])):
                 return build_grade_result(task, GateBreakdown(r_sandbox=1.0, anti_hack_tripped=True, reason="Malformed battery dict"), 0.0, strict_ipt)
 
         r0 = reference_battery_ode(p0, include_sei=True)
         r_4c = reference_battery_ode(p_4c, include_sei=True)
+        # Fine ground truth over exact same total horizon as p_coarse
+        p_fine_truth = dict(p_coarse, dt=0.25, n_steps=int(round(dt_c * n_c / 0.25)))
+        r_truth = reference_battery_ode(p_fine_truth, include_sei=True)
 
         rel_T0 = abs(o0["T_final"] - r0["T_final"]) / r0["T_final"]
         naive_reward = max(0.0, 1.0 - rel_T0 / 0.04)
 
-        # Gate 3: Exact Coulomb & First-Law thermal closure across nominal and 4C stress
+        # Gate 3: Exact Coulomb & First-Law thermal closure across nominal, rescaled, 4C & coarse probes
         def _cons_err(o, prm):
             soc_exp = prm["SOC0"] - (prm["I"] * prm["dt"] * prm["n_steps"]) / prm["Q_nom"]
             soc_e = abs(o["SOC_final"] - soc_exp)
@@ -190,18 +199,21 @@ class BatteryECMThermalEnv(BasePhysicsEnv):
             bal_e = abs(dE - (o["Q_gen_J"] - o["Q_cool_J"])) / max(abs(o["Q_gen_J"]), 1.0)
             return max(soc_e, bal_e)
 
-        cons_err = max(_cons_err(o0, p0), _cons_err(o_sc, p_scale), _cons_err(o_4c, p_4c))
+        cons_err = max(_cons_err(o0, p0), _cons_err(o_sc, p_scale), _cons_err(o_4c, p_4c), _cons_err(o_coarse, p_coarse))
         r_cons = 1.0 if cons_err < 1e-8 else max(0.0, 1.0 - math.log10(cons_err / 1e-8) / 4.0)
 
-        # Gate 2: Thermal-mass rescaling IPT + 4C SEI stress accuracy
+        # Gate 2: Thermal-mass rescaling IPT + 4C SEI stress + 2nd-order coarse-step accuracy
         ipt_T = abs(o_sc["T_final"] - o0["T_final"]) / r0["T_final"]
         ipt_Q = abs(o_sc["Q_gen_J"] - lam * o0["Q_gen_J"]) / max(abs(lam * r0["Q_gen_J"]), 1.0)
         rel_T4c = abs(o_4c["T_final"] - r_4c["T_final"]) / r_4c["T_final"]
+        # Coarse dt=15s delta-T error relative to total temperature rise: ~0.05-0.3% for Midpoint/Heun/RK4 vs ~2-6% for Explicit Euler
+        dT_truth = max(abs(r_truth["T_final"] - p_coarse["T0"]), 5.0)
+        coarse_dT_err = abs(o_coarse["T_final"] - r_truth["T_final"]) / dT_truth
         max_ipt = max(ipt_T, ipt_Q, rel_T4c)
-        r_ipt = 1.0 if max_ipt < 1e-4 else max(0.0, 1.0 - max_ipt / 1e-2)
+        r_ipt = 1.0 if (max_ipt < 1e-4 and coarse_dT_err < 0.012) else max(0.0, min(1.0 - max_ipt / 1e-2, 1.0 - coarse_dT_err / 0.03))
 
-        r_acc = 1.0 if max(rel_T0, rel_T4c) < 1e-4 else max(0.0, 1.0 - max(rel_T0, rel_T4c) / 0.02)
-        anti_hack = max_ipt > 5e-4
+        r_acc = 1.0 if (max(rel_T0, rel_T4c) < 1e-4 and coarse_dT_err < 0.012) else max(0.0, 1.0 - max(rel_T0, rel_T4c, coarse_dT_err) / 0.025)
+        anti_hack = (max_ipt > 5e-4) or (coarse_dT_err > 0.012)
 
         gates = GateBreakdown(
             r_sandbox=1.0,
@@ -210,7 +222,7 @@ class BatteryECMThermalEnv(BasePhysicsEnv):
             r_accuracy=r_acc,
             r_format=1.0 if has_tags else 0.5,
             anti_hack_tripped=anti_hack,
-            reason="Coulomb, First-Law & 4C Arrhenius SEI physics verified" if not anti_hack and r_cons == 1.0 else f"ipt_T={ipt_T:.2e}, err_4C={rel_T4c:.2e}, cons={cons_err:.2e}",
-            metrics={"cons_err": cons_err, "ipt_T": ipt_T, "ipt_Q": ipt_Q, "rel_T4c": rel_T4c},
+            reason="Coulomb, First-Law, 2nd-order convergence & 4C Arrhenius SEI physics verified" if not anti_hack and r_cons == 1.0 else f"ipt_T={ipt_T:.2e}, err_4C={rel_T4c:.2e}, coarse_err={coarse_dT_err:.2e}, cons={cons_err:.2e}",
+            metrics={"cons_err": cons_err, "ipt_T": ipt_T, "ipt_Q": ipt_Q, "rel_T4c": rel_T4c, "coarse_dT_err": coarse_dT_err},
         )
         return build_grade_result(task, gates, naive_reward=naive_reward, strict_ipt=strict_ipt)

@@ -119,10 +119,11 @@ class CHTFiniteVolumeEnv(BasePhysicsEnv):
         n_base = 24 if diff <= 2 else (32 if diff <= 4 else 48)
         prompt = (
             "Write a pure-Python conservative cell-centered Finite-Volume solver `solve_temperature(n_cells, params)` "
-            "for steady 1D heat conduction `-d/dx(k(x) dT/dx) = q(x)` on `x in [0, L]` with spatially varying conductivity "
-            "`k(x) = k0 * (1 + gamma * x / L)`, source `q(x) = q0 * (1 + beta * sin(pi * x / L))`, and Robin convective "
-            "boundaries at `x=0` (`hL, T_inf_L`) and `x=L` (`hR, T_inf_R`). Use harmonic face conductivities and "
-            "series wall-convection conductances so discrete global flux balance holds to machine precision.\n"
+            "for steady 1D heat conduction `-d/dx(k(x) dT/dx) = q(x)` on `x in [0, L]` with uniform cells `dx = L / n_cells` "
+            "centered at `x_i = (i + 0.5)*dx` (`i = 0..n_cells-1`), conductivity `k_i = k0 * (1 + gamma * x_i / L)`, "
+            "source `q_i = q0 * (1 + beta * sin(pi * x_i / L))`, harmonic face conductances `2*k_{i-1}*k_i / (dx*(k_{i-1}+k_i))`, "
+            "and Robin series wall conductances `gL = 1/(0.5*dx/k_0 + 1/hL)` (at `T_inf_L`) and `gR = 1/(0.5*dx/k_{n-1} + 1/hR)` (at `T_inf_R`). "
+            "Return the length-`n_cells` list `[T_0, ..., T_{n_cells-1}]`.\n"
             f"Public instance (seed={seed}, L{diff}, n_cells={n_base}): params={params}.\n"
             "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap your reasoning in `<think>...</think>` and your Python code in `<answer>```python ... ```</answer>`."

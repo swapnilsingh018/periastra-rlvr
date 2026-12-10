@@ -6,9 +6,9 @@ from .core import BasePhysicsEnv, GateBreakdown, GradeResult, RLVRTask
 from .envs.registry import ENV_REGISTRY, get_env, list_env_ids, list_envs
 from .hackbench import run_hackbench
 from .receipts import sign_grade_receipt, verify_grade_receipt
-from .sandbox import ASTAuditResult, audit_ast, execute_calls, extract_answer_code
+from .sandbox import ASTAuditResult, IsolatedWorkerPool, audit_ast, execute_calls, extract_answer_code
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
@@ -17,6 +17,7 @@ __all__ = [
     "ENV_REGISTRY",
     "GateBreakdown",
     "GradeResult",
+    "IsolatedWorkerPool",
     "PeriastraVerifiersEnv",
     "RLVRTask",
     "RubricScore",

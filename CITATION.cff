@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Periastra RLVR or HackBench in your research or post-training pipeline, please cite it as below."
 title: "Periastra RLVR: Anti-Reward-Hacking Physics and Industrial Engineering Verification Environments"
-version: 0.3.1
+version: 0.4.0
 date-released: 2026-12-10
 license: Apache-2.0
 authors:

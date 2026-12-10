@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from ..core import GradeResult, RLVRTask
 from ..envs.registry import get_env
+from ..sandbox import IsolatedWorkerPool
 
 
 @dataclass
@@ -34,6 +35,7 @@ class PeriastraVerifiersEnv:
         isolated: bool = False,
         timeout_s: float = 2.0,
         max_workers: int = 1,
+        use_worker_pool: bool = True,
     ) -> None:
         self.env = get_env(env_id)
         self.env_id = env_id
@@ -42,6 +44,26 @@ class PeriastraVerifiersEnv:
         self.isolated = isolated
         self.timeout_s = timeout_s
         self.max_workers = max(1, int(max_workers))
+        self.use_worker_pool = bool(use_worker_pool)
+        self._pool: Optional[IsolatedWorkerPool] = None
+
+    def _get_pool(self, workers: int) -> Optional[IsolatedWorkerPool]:
+        if not (self.isolated and self.use_worker_pool):
+            return None
+        if self._pool is None:
+            self._pool = IsolatedWorkerPool(max_workers=max(self.max_workers, workers))
+        return self._pool
+
+    def close(self) -> None:
+        if self._pool is not None:
+            self._pool.close()
+            self._pool = None
+
+    def __enter__(self) -> "PeriastraVerifiersEnv":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
 
     def get_dataset(self, n: int = 32, seed_start: int = 100) -> List[Dict[str, Any]]:
         rows: List[Dict[str, Any]] = []
@@ -60,13 +82,24 @@ class PeriastraVerifiersEnv:
             seed=int(info.get("seed", 100)),
             difficulty=int(info.get("difficulty", self.difficulty)),
         )
-        res: GradeResult = self.env.grade(
-            task,
-            completion,
-            isolated=self.isolated,
-            strict_ipt=self.strict_ipt,
-            timeout_s=self.timeout_s,
-        )
+        wpool = self._get_pool(1)
+        if wpool is not None:
+            with wpool.activate():
+                res: GradeResult = self.env.grade(
+                    task,
+                    completion,
+                    isolated=True,
+                    strict_ipt=self.strict_ipt,
+                    timeout_s=self.timeout_s,
+                )
+        else:
+            res = self.env.grade(
+                task,
+                completion,
+                isolated=self.isolated,
+                strict_ipt=self.strict_ipt,
+                timeout_s=self.timeout_s,
+            )
         return RubricScore(
             reward=res.reward,
             metrics={
@@ -90,6 +123,8 @@ class PeriastraVerifiersEnv:
     ) -> List[RubricScore]:
         pairs = list(zip(completions, infos))
         workers = max(1, int(max_workers if max_workers is not None else self.max_workers))
+        # Pre-warm pool on main thread before fanning out
+        self._get_pool(workers)
         if workers <= 1 or len(pairs) <= 1:
             return [self.score_rollout(c, inf) for c, inf in pairs]
         with ThreadPoolExecutor(max_workers=min(workers, len(pairs))) as pool:
