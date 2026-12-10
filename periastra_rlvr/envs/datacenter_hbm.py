@@ -26,7 +26,7 @@ def reference_hbm_stack(p: Dict[str, Any], include_refresh: bool = True) -> Dict
     K = len(P_dyn)
     T = [T_cool + 10.0 for _ in range(K)]
 
-    for _ in range(200):
+    for _ in range(400):
         P = [
             P_dyn[k] + (P_ref[k] * (2.0 ** min(12.0, (T[k] - T_ref) / 10.0)) if include_refresh else P_ref[k])
             for k in range(K)
@@ -108,7 +108,7 @@ class DatacenterHBMStackEnv(BasePhysicsEnv):
             "    Pr = [float(x) for x in params['P_ref']]\n"
             "    K = len(Pd)\n"
             "    T = [Tc + 10.0] * K\n"
-            "    for _ in range(200):\n"
+            "    for _ in range(400):\n"
             "        P = [Pd[k] + Pr[k] * (2.0 ** min(12.0, (T[k] - Tr) / 10.0)) for k in range(K)]\n"
             "        cum = [0.0] * K\n"
             "        s = 0.0\n"

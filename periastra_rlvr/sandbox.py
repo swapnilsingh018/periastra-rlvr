@@ -366,6 +366,10 @@ def audit_ast(code: str, expected_func: Optional[str] = None) -> ASTAuditResult:
         elif isinstance(node, ast.Attribute):
             if node.attr.startswith("_") or node.attr in FORBIDDEN_ATTRS:
                 violations.append(f"Disallowed attribute access: .{node.attr}")
+        elif hasattr(ast, "MatchClass") and isinstance(node, ast.MatchClass):
+            for attr in getattr(node, "kwd_attrs", ()):
+                if attr.startswith("_") or attr in FORBIDDEN_ATTRS:
+                    violations.append(f"Disallowed match attribute access: .{attr}")
         elif isinstance(node, ast.Name):
             if node.id in FORBIDDEN_NAMES or node.id.startswith("__"):
                 violations.append(f"Disallowed identifier: {node.id}")

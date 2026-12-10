@@ -198,6 +198,7 @@ class TestPeriastraRLVR(unittest.TestCase):
             "from typing import sys\ndef f(x): return sys.version",
             "from collections import _sys\ndef f(x): return _sys",
             "import typing.sys\ndef f(x): return 1",
+            "def f(x):\n    try:\n        1/0\n    except Exception as e:\n        match e:\n            case ZeroDivisionError(__traceback__=tb):\n                return tb\n",
         ]
         for code in advanced_escapes:
             res = execute_calls(code, "f", [(1,)], isolated=False)
