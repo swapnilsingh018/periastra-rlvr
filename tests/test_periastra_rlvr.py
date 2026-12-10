@@ -233,7 +233,8 @@ class TestPeriastraRLVR(unittest.TestCase):
         self.assertTrue(r1.passed, f"R1 <think> extraction failed: {r1.gates.reason}")
 
         # 2. Unfenced code with helper function above main function
-        helper_comp = f"def _noop(v):\n    return v\n\n{plain_ref.replace('return {', 'T = _noop(T)\n    return {')}"
+        helper_body = plain_ref.replace("return {", "T = _noop(T)\n    return {")
+        helper_comp = f"def _noop(v):\n    return v\n\n{helper_body}"
         r_help = env.grade(task, helper_comp, strict_ipt=True, isolated=False)
         self.assertTrue(r_help.passed, f"Unfenced helper above main failed: {r_help.gates.reason}")
 

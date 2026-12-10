@@ -48,7 +48,7 @@ flowchart LR
 | `cht_fvm_1d` | **Thermal & Fluids** | Variable-conductivity `k(x)` conservative FVM solver with Robin BCs | `+73.4 K` shift IPT, `3.7× (k,q,h)` scaling, `2.4×` length rescaling, First-Law flux closure | `2.07 ms` | `484.2 /s` |
 | `mac_divfree_2d` | **CFD & MHD** | 2D anisotropic staggered-MAC divergence-free Chorin projector | Exact `∇·u = 0`, `L²` orthogonality, linearity, idempotency, `10×` anisotropy IPT | `13.48 ms` | `74.2 /s` |
 | `thermal_runaway_wall` | **Semiconductors** | Coupled CMOS/Arrhenius saddle-node bifurcation wall & Lambert-W solver | `T_a` shift IPT, exact dimensionless `e·β·R_th·P_crit = 1`, supercritical probe | `0.84 ms` | `1,192.9 /s` |
-| `symplectic_orbit_2k` | **Control & Dynamics** | 2,000-step nonlinear Duffing Hamiltonian integrator | Forward `+dt` → backward `-dt` time-reversal IPT, parity IPT, bounded `|ΔH/H₀|` | `7.11 ms` | `140.6 /s` |
+| `symplectic_orbit_2k` | **Control & Dynamics** | 2,000-step nonlinear Duffing Hamiltonian integrator | Forward `+dt` → backward `-dt` time-reversal IPT, parity IPT, bounded `abs(ΔH/H₀)` | `7.11 ms` | `140.6 /s` |
 | `bayesian_fault_uq` | **Diagnostics & UQ** | 2D nonlinear sensor-fault posterior mean & exact 95% credible intervals | `+85.2 K` baseline-offset IPT, strictly proper **Winkler 95% Interval Score** | `26.25 ms` | `38.1 /s` |
 | `asymptotic_rg_law` | **Theoretical Physics** | Exact 1-loop RG running coupling & RG-invariant `log_pole_scale` | 2-hop RG semigroup composition IPT, `GeV→MeV` unit rescaling, `β`-flow closure | `0.81 ms` | `1,234.6 /s` |
 
