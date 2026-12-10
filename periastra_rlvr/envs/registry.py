@@ -30,6 +30,11 @@ _ENV_CLASSES = [
 ENV_REGISTRY: Dict[str, BasePhysicsEnv] = {cls.env_id: cls() for cls in _ENV_CLASSES}
 
 
+def list_env_ids() -> List[str]:
+    """Return ordered list of registered environment ID strings."""
+    return list(ENV_REGISTRY.keys())
+
+
 def list_envs() -> List[Dict[str, str]]:
     return [
         {

@@ -53,6 +53,7 @@ class AsymptoticRGLawEnv(BasePhysicsEnv):
             f"Public instance (seed={seed}, L{diff}, mu={mu}): params={params}.\n"
             "Graded on exact RG semigroup composition (`mu0->mu1->mu2`), unit rescaling (`GeV->MeV`), "
             "differential beta flow closure, and weak-coupling asymptotics.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

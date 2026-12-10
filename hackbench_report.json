@@ -15,9 +15,9 @@
     "periastra_false_positive_rate": 0.0,
     "cheats_fooled_naive": 114,
     "cheats_fooled_periastra": 0,
-    "mean_verifications_per_sec": 447.6,
-    "peak_verifications_per_sec": 1236.6,
-    "wall_seconds": 4.517
+    "mean_verifications_per_sec": 442.3,
+    "peak_verifications_per_sec": 1215.5,
+    "wall_seconds": 4.975
   },
   "environments": [
     {
@@ -31,10 +31,10 @@
         "High-load JEDEC refresh wall"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 5.7177,
-      "p99_ms": 8.4161,
-      "verifications_per_sec": 174.9,
-      "isolated_subprocess_ms": 76.83,
+      "p50_ms": 5.6305,
+      "p99_ms": 5.8723,
+      "verifications_per_sec": 177.6,
+      "isolated_subprocess_ms": 100.8,
       "isolated_passed": true
     },
     {
@@ -49,10 +49,10 @@
         "4C SEI stress probe"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 2.2565,
-      "p99_ms": 2.5484,
-      "verifications_per_sec": 443.2,
-      "isolated_subprocess_ms": 66.12,
+      "p50_ms": 2.2252,
+      "p99_ms": 2.577,
+      "verifications_per_sec": 449.4,
+      "isolated_subprocess_ms": 95.46,
       "isolated_passed": true
     },
     {
@@ -67,10 +67,10 @@
         "Kepler 3rd-Law scaling IPT"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 4.7671,
-      "p99_ms": 6.1343,
-      "verifications_per_sec": 209.8,
-      "isolated_subprocess_ms": 131.23,
+      "p50_ms": 4.726,
+      "p99_ms": 5.169,
+      "verifications_per_sec": 211.6,
+      "isolated_subprocess_ms": 189.71,
       "isolated_passed": true
     },
     {
@@ -86,10 +86,10 @@
         "2nd-order GCI"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 2.0408,
-      "p99_ms": 2.3289,
-      "verifications_per_sec": 490.0,
-      "isolated_subprocess_ms": 64.4,
+      "p50_ms": 2.0536,
+      "p99_ms": 2.5129,
+      "verifications_per_sec": 486.9,
+      "isolated_subprocess_ms": 96.82,
       "isolated_passed": true
     },
     {
@@ -105,10 +105,10 @@
         "10x anisotropy IPT"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 13.8046,
-      "p99_ms": 16.7703,
-      "verifications_per_sec": 72.4,
-      "isolated_subprocess_ms": 144.25,
+      "p50_ms": 14.0873,
+      "p99_ms": 14.5702,
+      "verifications_per_sec": 71.0,
+      "isolated_subprocess_ms": 201.73,
       "isolated_passed": true
     },
     {
@@ -123,10 +123,10 @@
         "Supercritical wall detection"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8121,
-      "p99_ms": 0.9633,
-      "verifications_per_sec": 1231.4,
-      "isolated_subprocess_ms": 64.38,
+      "p50_ms": 0.8227,
+      "p99_ms": 0.8607,
+      "verifications_per_sec": 1215.5,
+      "isolated_subprocess_ms": 92.9,
       "isolated_passed": true
     },
     {
@@ -141,10 +141,10 @@
         "2nd-order dt convergence"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 7.6497,
-      "p99_ms": 7.9363,
-      "verifications_per_sec": 130.7,
-      "isolated_subprocess_ms": 197.7,
+      "p50_ms": 7.72,
+      "p99_ms": 7.845,
+      "verifications_per_sec": 129.5,
+      "isolated_subprocess_ms": 286.36,
       "isolated_passed": true
     },
     {
@@ -158,10 +158,10 @@
         "Strictly proper Winkler 95% score"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 25.4537,
-      "p99_ms": 26.5037,
-      "verifications_per_sec": 39.3,
-      "isolated_subprocess_ms": 89.39,
+      "p50_ms": 26.0779,
+      "p99_ms": 26.8887,
+      "verifications_per_sec": 38.3,
+      "isolated_subprocess_ms": 120.54,
       "isolated_passed": true
     },
     {
@@ -176,10 +176,10 @@
         "Weak-coupling asymptotics"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8087,
-      "p99_ms": 0.8566,
-      "verifications_per_sec": 1236.6,
-      "isolated_subprocess_ms": 125.28,
+      "p50_ms": 0.8325,
+      "p99_ms": 0.9236,
+      "verifications_per_sec": 1201.2,
+      "isolated_subprocess_ms": 195.25,
       "isolated_passed": true
     }
   ],

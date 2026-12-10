@@ -124,6 +124,7 @@ class CHTFiniteVolumeEnv(BasePhysicsEnv):
             "boundaries at `x=0` (`hL, T_inf_L`) and `x=L` (`hR, T_inf_R`). Use harmonic face conductivities and "
             "series wall-convection conductances so discrete global flux balance holds to machine precision.\n"
             f"Public instance (seed={seed}, L{diff}, n_cells={n_base}): params={params}.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap your reasoning in `<think>...</think>` and your Python code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(
@@ -327,7 +328,7 @@ class CHTFiniteVolumeEnv(BasePhysicsEnv):
         flux_err_0 = _flux_balance_rel_err(T0, p0)
         flux_err_fine = _flux_balance_rel_err(T_fine, p0)
         max_flux_err = max(flux_err_0, flux_err_fine)
-        r_cons = 1.0 if max_flux_err < 1e-8 else max(0.0, 1.0 - math.log10(max_flux_err / 1e-8) / 4.0)
+        r_cons = 1.0 if max_flux_err < 1e-8 else max(0.0, 1.0 - math.log10(max_flux_err / 1e-8) / 6.0)
 
         # Gate 4: Fine-grid reference accuracy (catches non-conservative interior k(x) mismatch)
         max_ref_err = max(rel_err_0, rel_err_fine)

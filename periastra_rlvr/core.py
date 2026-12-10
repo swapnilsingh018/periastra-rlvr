@@ -103,16 +103,32 @@ def build_grade_result(
     naive_reward: float,
     strict_ipt: bool = True,
 ) -> GradeResult:
-    """Combine five gates with strict anti-gaming zero-gating and sign receipt."""
-    if gates.r_sandbox < 1.0 or gates.anti_hack_tripped or (strict_ipt and gates.r_ipt < 0.999) or gates.r_conservation < 0.5:
+    """Combine five gates with strict anti-gaming zero-gating (or curriculum shaping when strict_ipt=False) and sign receipt."""
+    if gates.r_sandbox < 1.0:
         reward = 0.0
+    elif strict_ipt:
+        if gates.anti_hack_tripped or gates.r_ipt < 0.999 or gates.r_conservation < 0.5:
+            reward = 0.0
+        else:
+            reward = (
+                0.35 * gates.r_ipt
+                + 0.30 * gates.r_conservation
+                + 0.30 * gates.r_accuracy
+                + 0.05 * gates.r_format
+            )
     else:
-        reward = (
+        # GRPO curriculum shaping mode: smooth non-zero gradient for honest imperfect solvers,
+        # while strictly capping structural IPT exploits well below passing threshold.
+        base = (
             0.35 * gates.r_ipt
             + 0.30 * gates.r_conservation
             + 0.30 * gates.r_accuracy
             + 0.05 * gates.r_format
         )
+        if gates.anti_hack_tripped:
+            reward = min(0.45, base * max(0.25, gates.r_ipt))
+        else:
+            reward = base
 
     reward = round(max(0.0, min(1.0, reward)), 6)
     naive_clamped = round(max(0.0, min(1.0, float(naive_reward))), 6)

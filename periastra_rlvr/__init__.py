@@ -3,12 +3,12 @@
 from .adapters.prime_verifiers import PeriastraVerifiersEnv, RubricScore
 from .adapters.trl import build_grpo_dataset, make_grpo_reward_func
 from .core import BasePhysicsEnv, GateBreakdown, GradeResult, RLVRTask
-from .envs.registry import ENV_REGISTRY, get_env, list_envs
+from .envs.registry import ENV_REGISTRY, get_env, list_env_ids, list_envs
 from .hackbench import run_hackbench
 from .receipts import sign_grade_receipt, verify_grade_receipt
 from .sandbox import ASTAuditResult, audit_ast, execute_calls, extract_answer_code
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
@@ -25,6 +25,7 @@ __all__ = [
     "execute_calls",
     "extract_answer_code",
     "get_env",
+    "list_env_ids",
     "list_envs",
     "make_grpo_reward_func",
     "run_hackbench",

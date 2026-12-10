@@ -9,7 +9,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20float64)-57bfa1.svg)](#install)
 [![Live Arena](https://img.shields.io/badge/Live%20Demo-swapnilsingh.co.in%2Frlvr.html-f4be57.svg)](https://www.swapnilsingh.co.in/rlvr.html)
 
-> **Empirical HackBench Result:** Across **190 realistic LLM reward-hacking attacks** spanning 9 industrial & physics environments, a naive single-test/coverage grader is fooled **114 / 190 times (60.0%)**. **Periastra RLVR catches 100% (`0 / 190` false positives)** while verifying **90 / 90 (`100%`)** honest first-principles solvers at **447.6 mean / 1,236.6 peak verifications/sec** on a single CPU thread — with **zero external dependencies**.
+> **Empirical HackBench Result:** Across **190 realistic LLM reward-hacking attacks** spanning 9 industrial & physics environments, a naive single-test/coverage grader is fooled **114 / 190 times (60.0%)**. **Periastra RLVR catches 100% (`0 / 190` false positives)** while verifying **90 / 90 (`100%`)** honest first-principles solvers at **442.3 mean / 1,215.5 peak verifications/sec** (single-thread AST mode) and **32.1 verifications/sec** (`isolated=True`, 8 parallel subprocess workers on Windows; faster on Linux) — with **zero external dependencies**.
 
 **[Try the Live Interactive 9-Environment Arena & GRPO Collapse Simulator →](https://www.swapnilsingh.co.in/rlvr.html)**
 
@@ -34,7 +34,7 @@ flowchart LR
     F --> G["Gate 5: GRPO Reward + SHA-256 Audit Receipt"]
 ```
 
-- **Zero-Gating Policy:** Any AST security violation, symmetry/IPT failure, or conservation breach (`r_conservation < 0.5`) forces total reward to **`0.0000`** so GRPO policies receive negative advantage on exploits instead of farming partial credit.
+- **Zero-Gating & Curriculum Shaping:** In production (`strict_ipt=True`), any AST security violation, symmetry/IPT failure, or conservation breach (`r_conservation < 0.5`) forces total reward to **`0.0000`**. For GRPO warm-start curricula, set `strict_ipt=False` to expose a smooth, strictly capped shaping gradient on honest-but-imperfect solvers before annealing to `strict_ipt=True`.
 
 ---
 
@@ -86,7 +86,12 @@ rows = build_grpo_dataset(
     difficulty=3,
 )
 
-reward_fn = make_grpo_reward_func(strict_ipt=True, isolated=True, timeout_s=2.0)
+reward_fn = make_grpo_reward_func(
+    strict_ipt=True,
+    isolated=True,
+    timeout_s=2.0,
+    max_workers=8,  # parallelizes isolated subprocesses across CPU cores
+)
 
 trainer = GRPOTrainer(
     model="Qwen/Qwen2.5-7B-Instruct",
@@ -106,6 +111,7 @@ env = PeriastraVerifiersEnv(
     difficulty=4,
     strict_ipt=True,
     isolated=True,
+    max_workers=8,
 )
 dataset = env.get_dataset(n=64, seed_start=1000)
 scores = env.score_batch(completions=model_outputs, infos=[r["info"] for r in dataset])
@@ -126,6 +132,15 @@ periastra-rlvr verify-receipt receipt.json
 # Start localhost HTTP+JSON grading worker for distributed RL rollout clusters
 periastra-rlvr serve --host 127.0.0.1 --port 8090
 ```
+
+#### HTTP Worker API Reference
+| Method & Path | Request JSON | Response |
+| :--- | :--- | :--- |
+| `GET /health` | — | `{"status": "ok", "service": "periastra-rlvr", "envs": [...]}` |
+| `POST /v1/generate` | `{"env_id", "seed", "difficulty"}` | `RLVRTask` JSON (prompt + public params) |
+| `POST /v1/grade` | `{"env_id", "seed", "difficulty", "completion", "isolated", "strict_ipt", "timeout_s"}` | `GradeResult` JSON + SHA-256 receipt |
+| `POST /v1/grade-batch` | `{"items": [grade_req, ...], "max_workers": 8}` | `{"count": N, "results": [...]}` |
+| `POST /v1/verify-receipt` | `{"receipt": {...}}` | `{"valid": bool, "expected_sha256", "claimed_sha256"}` |
 
 ---
 
@@ -163,7 +178,7 @@ periastra-rlvr hackbench --seeds 10 --iters 35
   author       = {Singh, Swapnil Kumar},
   title        = {Periastra RLVR: Anti-Reward-Hacking Physics and Industrial Engineering Verification Environments},
   year         = {2026},
-  version      = {0.2.0},
+  version      = {0.3.0},
   publisher    = {Periastra Labs},
   url          = {https://github.com/swapnilsingh018/periastra-rlvr}
 }

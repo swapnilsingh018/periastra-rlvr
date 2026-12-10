@@ -123,10 +123,12 @@ class BayesianFaultUQEnv(BasePhysicsEnv):
             "for the 2-parameter nonlinear thermal-fault forward model "
             "`y_i = b[i] + a0[i]*t0 + a1[i]*t1 + c[i]*t0*t1 + eps_i`, `eps_i ~ N(0, sigma^2)`, "
             "with uniform prior `t0 in [0, 2]`, `t1 in [0, 0.5]`.\n"
+            "Input `model_params` keys: `{'b': list[float], 'a0': list[float], 'a1': list[float], 'c': list[float], 'sigma': float}`.\n"
             "Return `{'mean': [m0, m1], 'ci95_low': [l0, l1], 'ci95_high': [u0, u1]}` for the exact "
             "marginal posterior means and 95% credible intervals (2.5%–97.5% quantiles).\n"
             f"Public instance (seed={seed}, L{diff}, m_sensors={m_sens}, sigma={sigma}): y_obs={y_obs}.\n"
             "Graded on baseline-shift IPT, posterior normalization, and strictly proper Winkler interval score.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

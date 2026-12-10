@@ -4,7 +4,7 @@ from periastra_rlvr import PeriastraVerifiersEnv
 
 
 def main() -> None:
-    env = PeriastraVerifiersEnv("orbital_kepler_transfer", difficulty=3, strict_ipt=True, isolated=False)
+    env = PeriastraVerifiersEnv("orbital_kepler_transfer", difficulty=3, strict_ipt=True, isolated=False, max_workers=4)
     dataset = env.get_dataset(n=2, seed_start=500)
 
     t0 = env.env.generate(seed=500, difficulty=3)

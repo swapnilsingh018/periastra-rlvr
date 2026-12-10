@@ -74,6 +74,7 @@ class ThermalRunawayWallEnv(BasePhysicsEnv):
             "`runaway` is True iff no steady equilibrium exists (`P0 > p_crit`), and `t_eq` is the stable "
             "lower-branch equilibrium temperature (or `None` when `runaway=True`).\n"
             f"Public instance (seed={seed}, L{diff}): params={params}.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

@@ -83,6 +83,7 @@ class BatteryECMThermalEnv(BasePhysicsEnv):
             "and `Q_cool(T) = hA * (T - T_amb)`. Return `{'T_final', 'SOC_final', 'Q_gen_J', 'Q_cool_J'}` "
             "preserving exact discrete Coulomb and First-Law energy conservation.\n"
             f"Public instance (seed={seed}, L{diff}, I={p['I']} A, n_steps={p['n_steps']}): params={p}.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

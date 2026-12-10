@@ -73,6 +73,7 @@ class OrbitalKeplerEnv(BasePhysicsEnv):
             f"Public instance (seed={seed}, L{diff}, ecc={ecc}, mu={mu}, dt={dt}, n_steps={n_steps}): state={state}.\n"
             "Graded on exact angular momentum L = x*vy - y*vx conservation, specific energy stability, "
             "SO(2) rotational frame-invariance IPT, and Kepler's 3rd-law scaling IPT.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

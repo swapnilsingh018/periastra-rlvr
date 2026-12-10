@@ -64,6 +64,7 @@ class SymplecticHamiltonianEnv(BasePhysicsEnv):
             f"Public instance (seed={seed}, L{diff}, n_steps={n_steps}, dt={dt}, q0={q0}, p0={p0}, params={prm}).\n"
             "Your integrator will be graded on bounded long-horizon energy drift, exact time-reversal symmetry "
             "(`+dt` then `-dt`), parity symmetry, and step-size convergence.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

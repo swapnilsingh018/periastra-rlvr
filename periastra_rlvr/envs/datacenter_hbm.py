@@ -78,8 +78,10 @@ class DatacenterHBMStackEnv(BasePhysicsEnv):
             "memory stack where each tier dissipates `P_k(T_k) = P_dyn[k] + P_ref[k] * 2^((T_k - T_ref) / 10)` "
             "(JEDEC refresh doubling every +10 C). Vertical heat conduction satisfies "
             "`T_0 = T_cool + R_base * sum_{j=0}^{K-1} P_j(T_j)` and `T_k = T_{k-1} + R_tsv * sum_{j=k}^{K-1} P_j(T_j)`.\n"
+            "Input `params` keys: `{'T_cool': float, 'T_ref': float, 'R_base': float, 'R_tsv': float, 'P_dyn': list[float], 'P_ref': list[float]}`.\n"
             "Return `{'temps': [T_0..T_{K-1}], 'total_power_w': float, 'jedec_ok': max(temps) <= 85.0}`.\n"
-            f"Public instance (seed={seed}, L{diff}, {K}-Hi stack, T_cool={T_cool} C, R_base={R_base} K/W).\n"
+            f"Public instance (seed={seed}, L{diff}, {K}-Hi stack, T_cool={T_cool} C, R_base={R_base} K/W, R_tsv={R_tsv} K/W).\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(

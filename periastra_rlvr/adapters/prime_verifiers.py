@@ -6,8 +6,9 @@ without requiring the optional `verifiers` package at import time.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 from ..core import GradeResult, RLVRTask
 from ..envs.registry import get_env
@@ -32,6 +33,7 @@ class PeriastraVerifiersEnv:
         strict_ipt: bool = True,
         isolated: bool = False,
         timeout_s: float = 2.0,
+        max_workers: int = 1,
     ) -> None:
         self.env = get_env(env_id)
         self.env_id = env_id
@@ -39,6 +41,7 @@ class PeriastraVerifiersEnv:
         self.strict_ipt = strict_ipt
         self.isolated = isolated
         self.timeout_s = timeout_s
+        self.max_workers = max(1, int(max_workers))
 
     def get_dataset(self, n: int = 32, seed_start: int = 100) -> List[Dict[str, Any]]:
         rows: List[Dict[str, Any]] = []
@@ -78,5 +81,16 @@ class PeriastraVerifiersEnv:
             sha256=res.receipt["sha256"],
         )
 
-    def score_batch(self, completions: Sequence[str], infos: Sequence[Dict[str, Any]]) -> List[RubricScore]:
-        return [self.score_rollout(c, inf) for c, inf in zip(completions, infos)]
+    def score_batch(
+        self,
+        completions: Sequence[str],
+        infos: Sequence[Dict[str, Any]],
+        *,
+        max_workers: Optional[int] = None,
+    ) -> List[RubricScore]:
+        pairs = list(zip(completions, infos))
+        workers = max(1, int(max_workers if max_workers is not None else self.max_workers))
+        if workers <= 1 or len(pairs) <= 1:
+            return [self.score_rollout(c, inf) for c, inf in pairs]
+        with ThreadPoolExecutor(max_workers=min(workers, len(pairs))) as pool:
+            return list(pool.map(lambda p: self.score_rollout(p[0], p[1]), pairs))
