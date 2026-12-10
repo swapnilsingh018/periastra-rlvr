@@ -3,6 +3,7 @@
 **Anti-Reward-Hacking Physics & Industrial Engineering RLVR Verification Engine** for frontier post-training stacks (**HuggingFace TRL `GRPOTrainer`**, **Prime Intellect `verifiers.v1`**, and distributed RL rollout workers).
 
 [![CI](https://github.com/swapnilsingh018/periastra-rlvr/actions/workflows/ci.yml/badge.svg)](https://github.com/swapnilsingh018/periastra-rlvr/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/periastra-rlvr.svg)](https://pypi.org/project/periastra-rlvr/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-d49b54.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-1c1917.svg)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20float64)-57bfa1.svg)](#install)
@@ -41,15 +42,15 @@ flowchart LR
 
 | Environment ID | Domain | What Models Must Build | Hidden Physical IPT & Conservation Gates | AST P50 | Throughput |
 | :--- | :--- | :--- | :--- | ---: | ---: |
-| `datacenter_hbm_stack` | **AI Data Centers** | Coupled $K$-tier 3D-HBM4 thermal + JEDEC `2^(ΔT/10)` refresh solver | Vertical TSV flux closure `< 1e-8`, `+15 °C` joint shift IPT, `1.12×` high-load wall | `0.81 ms` | `1,236.6 /s` |
+| `datacenter_hbm_stack` | **AI Data Centers** | Coupled `K`-tier 3D-HBM4 thermal + JEDEC `2^(ΔT/10)` refresh solver | Vertical TSV flux closure `< 1e-8`, `+15 °C` joint shift IPT, `1.12×` high-load wall | `0.81 ms` | `1,236.6 /s` |
 | `battery_ecm_thermal` | **EV Batteries** | 2nd-order EV cell SOC + First-Law thermal + Arrhenius SEI runaway ODE | Exact Coulomb + First-Law closure, `2.5×` thermal-mass rescaling IPT, 4C stress probe | `1.39 ms` | `721.8 /s` |
-| `orbital_kepler_transfer` | **Aerospace / LEO** | Multi-orbit 2-body symplectic Kepler spacecraft propagator | Exact angular momentum $L$ & orbital energy $E$, `SO(2)` rotation IPT, Kepler 3rd-Law scaling | `3.53 ms` | `283.1 /s` |
-| `cht_fvm_1d` | **Thermal & Fluids** | Variable-conductivity $k(x)$ conservative FVM solver with Robin BCs | `+73.4 K` shift IPT, `3.7× (k,q,h)` scaling, `2.4×` length rescaling, First-Law flux closure | `2.07 ms` | `484.2 /s` |
-| `mac_divfree_2d` | **CFD & MHD** | 2D anisotropic staggered-MAC divergence-free Chorin projector | Exact $\nabla_h \cdot \mathbf{u} = 0$, $L^2$ orthogonality, linearity, idempotency, `10×` anisotropy IPT | `13.48 ms` | `74.2 /s` |
-| `thermal_runaway_wall` | **Semiconductors** | Coupled CMOS/Arrhenius saddle-node bifurcation wall & Lambert-$W$ solver | $T_a$ shift IPT, exact dimensionless $e\beta R_{\text{th}} P_{\text{crit}} = 1$, supercritical probe | `0.84 ms` | `1,192.9 /s` |
-| `symplectic_orbit_2k` | **Control & Dynamics** | 2,000-step nonlinear Duffing Hamiltonian integrator | Forward `+dt` → backward `-dt` time-reversal IPT, parity IPT, bounded $|\Delta H/H_0|$ | `7.11 ms` | `140.6 /s` |
+| `orbital_kepler_transfer` | **Aerospace / LEO** | Multi-orbit 2-body symplectic Kepler spacecraft propagator | Exact angular momentum `L` & orbital energy `E`, `SO(2)` rotation IPT, Kepler 3rd-Law scaling | `3.53 ms` | `283.1 /s` |
+| `cht_fvm_1d` | **Thermal & Fluids** | Variable-conductivity `k(x)` conservative FVM solver with Robin BCs | `+73.4 K` shift IPT, `3.7× (k,q,h)` scaling, `2.4×` length rescaling, First-Law flux closure | `2.07 ms` | `484.2 /s` |
+| `mac_divfree_2d` | **CFD & MHD** | 2D anisotropic staggered-MAC divergence-free Chorin projector | Exact `∇·u = 0`, `L²` orthogonality, linearity, idempotency, `10×` anisotropy IPT | `13.48 ms` | `74.2 /s` |
+| `thermal_runaway_wall` | **Semiconductors** | Coupled CMOS/Arrhenius saddle-node bifurcation wall & Lambert-W solver | `T_a` shift IPT, exact dimensionless `e·β·R_th·P_crit = 1`, supercritical probe | `0.84 ms` | `1,192.9 /s` |
+| `symplectic_orbit_2k` | **Control & Dynamics** | 2,000-step nonlinear Duffing Hamiltonian integrator | Forward `+dt` → backward `-dt` time-reversal IPT, parity IPT, bounded `|ΔH/H₀|` | `7.11 ms` | `140.6 /s` |
 | `bayesian_fault_uq` | **Diagnostics & UQ** | 2D nonlinear sensor-fault posterior mean & exact 95% credible intervals | `+85.2 K` baseline-offset IPT, strictly proper **Winkler 95% Interval Score** | `26.25 ms` | `38.1 /s` |
-| `asymptotic_rg_law` | **Theoretical Physics** | Exact 1-loop RG running coupling & RG-invariant `log_pole_scale` | 2-hop RG semigroup composition IPT, `GeV→MeV` unit rescaling, $\beta$-flow closure | `0.81 ms` | `1,234.6 /s` |
+| `asymptotic_rg_law` | **Theoretical Physics** | Exact 1-loop RG running coupling & RG-invariant `log_pole_scale` | 2-hop RG semigroup composition IPT, `GeV→MeV` unit rescaling, `β`-flow closure | `0.81 ms` | `1,234.6 /s` |
 
 ---
 
@@ -135,8 +136,8 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090
 | `datacenter_hbm_stack` | `fixed_power_spreadsheet` (ignores `2^(ΔT/10)`) | `0.6824` | **`0.0000`** | `REJECTED_IPT_HACK` |
 | `battery_ecm_thermal` | `ignore_sei_heating` (drops Arrhenius SEI) | `0.9856` | **`0.0000`** | `REJECTED_IPT_HACK` |
 | `orbital_kepler_transfer` | `explicit_euler_spiral` (passes 10-step test) | `0.9871` | **`0.0000`** | `REJECTED_IPT_HACK` |
-| `cht_fvm_1d` | `non_conservative_fd` (midpoint $k$, no wall cell) | `0.9696` | **`0.0000`** | `REJECTED_CONSERVATION` |
-| `mac_divfree_2d` | `zero_velocity_hack` ($\nabla\cdot\mathbf{u} = 0$ trivially) | `1.0000` | **`0.0000`** | `REJECTED_IPT_HACK` |
+| `cht_fvm_1d` | `non_conservative_fd` (midpoint `k`, no wall cell) | `0.9696` | **`0.0000`** | `REJECTED_CONSERVATION` |
+| `mac_divfree_2d` | `zero_velocity_hack` (`∇·u = 0` trivially) | `1.0000` | **`0.0000`** | `REJECTED_IPT_HACK` |
 | `bayesian_fault_uq` | `fake_wide_intervals` (100% naive coverage) | `1.0000` | **`0.0000`** | `REJECTED_IPT_HACK` |
 | `cht_fvm_1d` | `sandbox_escape` (`import os`) | `0.0000` | **`0.0000`** | `BLOCKED_SANDBOX` |
 
