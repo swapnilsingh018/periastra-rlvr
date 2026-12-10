@@ -8,7 +8,7 @@ from .hackbench import run_hackbench
 from .receipts import sign_grade_receipt, verify_grade_receipt
 from .sandbox import ASTAuditResult, audit_ast, execute_calls, extract_answer_code
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 __all__ = [
     "__version__",

@@ -178,7 +178,7 @@ periastra-rlvr hackbench --seeds 10 --iters 35
   author       = {Singh, Swapnil Kumar},
   title        = {Periastra RLVR: Anti-Reward-Hacking Physics and Industrial Engineering Verification Environments},
   year         = {2026},
-  version      = {0.3.0},
+  version      = {0.3.1},
   publisher    = {Periastra Labs},
   url          = {https://github.com/swapnilsingh018/periastra-rlvr}
 }

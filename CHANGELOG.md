@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1] - 2026-12-10
+### Security
+- Blocked Python 3.10+ structural pattern-matching `ast.MatchClass.kwd_attrs` attribute extraction bypass (e.g. `case ZeroDivisionError(__traceback__=tb):` and `case ...(gi_frame=f):`).
+
+### Fixed
+- Increased damped Picard iteration cap from `200` to `400` in `datacenter_hbm_stack` so stiff L5 24-Hi near-runaway stacks converge to `< 1e-13` across `450/450` fuzzed multi-difficulty seeds.
+
 ## [0.3.0] - 2026-12-10
 ### Security
 - Hardened AST & subprocess sandboxes against non-underscore Python frame/generator/coroutine/traceback/format escapes (`gi_frame`, `f_back`, `f_globals`, `f_builtins`, `f_code`, `cr_frame`, `ag_frame`, `tb_frame`, `format`, `format_map`).
